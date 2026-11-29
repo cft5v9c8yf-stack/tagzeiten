@@ -61,6 +61,7 @@ import {
   sectionKind,
 } from '../domain/readingPlan';
 import { START_PLAN_ID } from '../content/readingPlans';
+import { planRestsOn, sundayReading } from '../domain/sundayReading';
 import { PROFILE_KEY, TagzeitenDB, type StoredProfile } from './db';
 import { localJournal, type Journal } from './journal';
 import { WriteQueue } from './writeQueue';
@@ -650,19 +651,28 @@ export class Store {
   /**
    * The reading of a day. Today receives the next portion when first opened
    * and keeps it. Past days without a reading show the current position
-   * without assigning it (nothing is "owed" for them).
+   * without assigning it (nothing is "owed" for them). On Sunday the plan
+   * rests: the day's reading is Gospel and Epistle, without a portion.
    */
   readingFor(date: DateKey): { reading: NonNullable<Day['reading']>; assigned: boolean } {
     const day = this.days.get(date);
     const plan = getPlan(this.profile.plan.planId);
     if (day?.reading) return { reading: day.reading, assigned: true };
+    if (planRestsOn(date)) return { reading: sundayReading(plan.def.id), assigned: false };
     return { reading: assignReading(plan, this.profile.plan.positions), assigned: false };
   }
 
-  /** Assigns today's portion if it has none yet. */
+  /** Assigns today's portion if it has none yet; on Sunday, Gospel and Epistle in place of a portion. */
   ensureTodayReading(): void {
     const date = this.today();
-    if (this.days.get(date)?.reading) return;
+    const has = this.days.get(date)?.reading;
+    if (planRestsOn(date)) {
+      // A portion given before (not yet read) gives way to the Sunday; one already read stays.
+      if (has && (has.done || Object.keys(has.portions).length === 0)) return;
+      this.updateDay(date, (d) => ({ ...d, reading: sundayReading(this.profile.plan.planId) }), { immediate: true });
+      return;
+    }
+    if (has) return;
     const plan = getPlan(this.profile.plan.planId);
     const reading = assignReading(plan, this.profile.plan.positions);
     this.updateDay(date, (d) => ({ ...d, reading }), { immediate: true });
@@ -742,6 +752,7 @@ export class Store {
   /** Today's reading follows the plan, unless it was already read. */
   private followToday(): void {
     const today = this.days.get(this.today());
+    if (planRestsOn(this.today())) return;
     if (today?.reading && !today.reading.done) {
       const plan = getPlan(this.profile.plan.planId);
       this.updateDay(today.date, (d) => ({ ...d, reading: assignReading(plan, this.profile.plan.positions) }), {

@@ -7,6 +7,7 @@ import { desertReadingOf, type DesertReading } from '../../domain/desert';
 import { getPlan, portionLabel, sectionKind, sectionOf } from '../../domain/readingPlan';
 import { isInRun, stageOf, type WinterArcRun } from '../../domain/winterArc';
 import { Segmented } from '../../ui/Choice';
+import { isSundayReading, sundayLections } from '../../domain/sundayReading';
 
 /**
  * The day's section in the Wüstenzeit, to read only: as everything of the
@@ -26,7 +27,11 @@ export function DesertReadingDay({ run, date }: { run: WinterArcRun; date: DateK
   const { reading, assigned } = store.readingFor(date);
   if (date !== today && !assigned) return null;
   const plan = getPlan(reading.planId);
-  const labels = plan.tracks
+  // Sunday: the plan rests, Gospel and Epistle are read.
+  const sunday = isSundayReading(date, reading);
+  const labels = sunday
+    ? sundayLections(date).map((l) => `${l.track} ${l.reference}`)
+    : plan.tracks
     .map((t) => {
       const i = reading.portions[t.def.id];
       const p = i === undefined ? undefined : t.portions[i];
@@ -49,7 +54,9 @@ export function DesertReadingDay({ run, date }: { run: WinterArcRun; date: DateK
         ))}
       </p>
       <p className="small muted">
-        {section ? `${plan.def.name} · Abschnitt ${section.section} von ${section.sections}` : plan.def.name}
+        {sunday
+          ? 'Am Sonntag ruht der Leseplan. Am Montag geht es beim nächsten Abschnitt weiter.'
+          : section ? `${plan.def.name} · Abschnitt ${section.section} von ${section.sections}` : plan.def.name}
       </p>
       {date === today && (
         <p className="small muted">
