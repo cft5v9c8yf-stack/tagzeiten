@@ -5,12 +5,13 @@
 import Dexie, { type Table } from 'dexie';
 import { normalizeArena } from '../domain/arena';
 import type { ArenaEntry, Day, Profile } from '../domain/model';
+import type { Book, Thought } from '../domain/books';
 import type { WinterArcDay, WinterArcMonth, WinterArcRun, WinterArcWeek } from '../domain/winterArc';
 
 export const PROFILE_KEY = 'me';
 
-/** The profile as stored: the Arena entries (v2) and the Winter Arc (v3) live in their own tables. */
-export interface StoredProfile extends Omit<Profile, 'arena' | 'winterArc'> {
+/** The profile as stored: the Arena entries (v2), the Winter Arc (v3), books and thoughts (v4) live in their own tables. */
+export interface StoredProfile extends Omit<Profile, 'arena' | 'winterArc' | 'books' | 'thoughts'> {
   id: typeof PROFILE_KEY;
   /** Only in databases from before v2; moved into the arena table on upgrade. */
   arena?: unknown;
@@ -24,6 +25,8 @@ export class TagzeitenDB extends Dexie {
   winterArcDays!: Table<WinterArcDay, [string, string]>;
   winterArcWeeks!: Table<WinterArcWeek, [string, number]>;
   winterArcMonths!: Table<WinterArcMonth, [string, string]>;
+  books!: Table<Book, string>;
+  thoughts!: Table<Thought, string>;
 
   // Never renamed (CLAUDE.md); the preview under /vorschau/ keeps its entries apart in a database of its own.
   constructor(name = __PREVIEW__ ? 'tagzeiten-vorschau' : 'tagzeiten') {
@@ -61,6 +64,18 @@ export class TagzeitenDB extends Dexie {
       winterArcDays: '[runId+date], runId, updatedAt',
       winterArcWeeks: '[runId+week], runId, updatedAt',
       winterArcMonths: '[runId+month], runId, updatedAt',
+    });
+    // v4: books and the thoughts on them (Wort → Bücher, the quill). Only new tables.
+    this.version(4).stores({
+      profile: 'id',
+      days: 'date, updatedAt',
+      arena: 'id, updatedAt',
+      winterArcRuns: 'id, updatedAt',
+      winterArcDays: '[runId+date], runId, updatedAt',
+      winterArcWeeks: '[runId+week], runId, updatedAt',
+      winterArcMonths: '[runId+month], runId, updatedAt',
+      books: 'id, updatedAt',
+      thoughts: 'id, bookId, updatedAt',
     });
   }
 }

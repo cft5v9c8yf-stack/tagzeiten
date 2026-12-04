@@ -13,6 +13,17 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '1.46.0',
+    date: '2026-12-04',
+    title: 'Bücher und die Feder',
+    changes: [
+      { area: 'Wort', text: 'Neben Bibel und Lehre steht jetzt „Bücher“: die Bücher, die du gerade liest, und die du gelesen hast. Ein neues Buch braucht nur Titel und Autor.' },
+      { area: 'Wort', text: 'Zu jedem Buch hältst du Gedanken fest, wenn du magst mit einem Satz aus dem Buch, der Seite und einer Bibelstelle. Die Gedanken stehen beim Buch, der neueste oben.' },
+      { area: 'Alle Seiten', text: 'Oben neben der Suche steht die Feder. Ein Tipp, und du kannst einen Gedanken festhalten, wo du gerade bist. Ohne Buch steht er unter Bücher ganz oben bei „Gedanken“; dort gibst du ihn später einem Buch.' },
+      { area: 'Daten', text: 'Bücher und Gedanken liegen nur auf deinem Gerät. Sie sind in der Sicherung und im Markdown-Export enthalten und werden in der Suche mitgefunden.' },
+    ],
+  },
+  {
     version: '1.44.6',
     date: '2026-11-22',
     title: 'Vergrößern auch im Tagebuch und am Abend',

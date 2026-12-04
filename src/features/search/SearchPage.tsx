@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { arenaDocs, contentDocs, dayDocs, lazyBookDocs } from '../../content/searchIndex';
+import { arenaDocs, contentDocs, dayDocs, lazyBookDocs, libraryDocs } from '../../content/searchIndex';
 import { todayKey } from '../../domain/dates';
 import { prepare, search, type SearchHit } from '../../domain/fulltext';
 import { useAllDays, useProfile } from '../../data/hooks';
@@ -50,7 +50,10 @@ export function SearchPage() {
     };
   }, []);
 
-  const own = useMemo(() => prepare([...dayDocs(days), ...arenaDocs(profile.arena)]), [days, profile.arena]);
+  const own = useMemo(
+    () => prepare([...dayDocs(days), ...arenaDocs(profile.arena), ...libraryDocs(profile.books, profile.thoughts)]),
+    [days, profile.arena, profile.books, profile.thoughts],
+  );
   const hits = useMemo(
     () => (deferred.trim() ? search([...content(), ...books, ...own], deferred, LIMIT) : []),
     [deferred, own, books],

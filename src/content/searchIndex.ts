@@ -8,6 +8,7 @@ import { formatLong } from '../domain/dates';
 import { EVENING_TEXT_FIELDS, MORNING_TEXT_FIELDS, THREE_KEYS, WREATH_FIELDS, type ArenaEntry, type Day } from '../domain/model';
 import { isEmptyDay } from '../domain/normalizeDay';
 import type { SearchDoc } from '../domain/fulltext';
+import { thoughtTitle, type Book, type Thought } from '../domain/books';
 import { composeVerse } from '../domain/weeklyVerse';
 import { ARMOR_WEEK } from './armor';
 import { AUGSBURG_CONFESSION, type BookPart } from './augsburgConfession';
@@ -173,6 +174,23 @@ export function arenaDocs(entries: readonly ArenaEntry[]): SearchDoc[] {
     text: [e.title ?? '', e.text, ...e.verses, ...e.concerns, ...(e.points ?? []).map((p) => p.text)].join(' '),
     to: `/arena/${e.id}`,
   }));
+}
+
+/** The user's books and thoughts, under Wort → Bücher. */
+export function libraryDocs(books: readonly Book[], thoughts: readonly Thought[]): SearchDoc[] {
+  const byId = new Map(books.map((b) => [b.id, b]));
+  return [
+    ...books.map((b) => ({ area: 'Bücher', title: b.title, text: b.author ?? '', to: `/buecher/${b.id}` })),
+    ...thoughts.map((t) => {
+      const book = t.bookId ? byId.get(t.bookId) : undefined;
+      return {
+        area: book ? `Bücher · ${book.title}` : 'Bücher · Gedanken',
+        title: thoughtTitle(t) || 'Gedanke',
+        text: [t.text, t.quote ?? '', t.verse ?? ''].join(' '),
+        to: book ? `/buecher/${book.id}` : '/buecher',
+      };
+    }),
+  ];
 }
 
 /** The user's own days: what was written in the Stille Zeit and in the evening. */

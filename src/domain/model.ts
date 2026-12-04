@@ -11,6 +11,7 @@ import type { InkStroke } from './ink';
 import type { DateKey, Weekday } from './dates';
 import type { DogmatikSettings } from './dogmatik';
 import type { WinterArcData, WinterArcSettings } from './winterArc';
+import type { Book, Thought } from './books';
 
 /* ---------------------------------------------------------------- fields */
 
@@ -304,6 +305,10 @@ export interface Profile {
    * of their own, like the Arena, not in the profile row.
    */
   winterArc: WinterArcData;
+  /** The books one reads, under Wort → Bücher; stored in a table of their own, like the Arena. */
+  books: Book[];
+  /** Thoughts on books, and those caught with the quill; stored in a table of their own, newest first. */
+  thoughts: Thought[];
   /** Weekdays per point of the Winter Arc and "Meine Zeiten"; kept with the profile. */
   winterArcSettings: WinterArcSettings;
   /** The invitations in the church year answered with "Diesmal nicht", e.g. "advent-2026" (1.1). */

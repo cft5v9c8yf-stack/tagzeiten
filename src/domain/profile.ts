@@ -3,6 +3,7 @@ import type { DateKey, Weekday } from './dates';
 import { habitsFromPresets, isTimesPerWeek, mergePresets } from './habits';
 import { DEFAULT_SCHEDULE, type Habit, type Profile, type Schedule, type ScheduleGroup } from './model';
 import { normalizeArena } from './arena';
+import { normalizeBooks, normalizeThoughts } from './books';
 import { defaultDogmatik, normalizeDogmatik } from './dogmatik';
 import { defaultWinterArcSettings, emptyWinterArc, normalizeWinterArc, normalizeWinterArcSettings } from './winterArc';
 import { emptyHouse, normalizeAnswered, normalizeHouse } from './house';
@@ -34,11 +35,18 @@ export function defaultProfile(today: DateKey): Profile {
     showCompline: true,
     arena: [],
     winterArc: emptyWinterArc(),
+    books: [],
+    thoughts: [],
     winterArcSettings: defaultWinterArcSettings(),
     theme: 'system',
     createdAt: today,
     updatedAt: 0,
   };
+}
+
+function library(raw: Partial<Profile>): Pick<Profile, 'books' | 'thoughts'> {
+  const books = normalizeBooks(raw.books);
+  return { books, thoughts: normalizeThoughts(raw.thoughts, books) };
 }
 
 function declined(raw: unknown): Pick<Profile, 'seasonsDeclined'> {
@@ -81,6 +89,7 @@ export function normalizeProfile(raw: Partial<Profile> | undefined, today: DateK
     showCompline: raw.showCompline !== false,
     arena: normalizeArena(raw.arena),
     winterArc: normalizeWinterArc(raw.winterArc),
+    ...library(raw),
     winterArcSettings: normalizeWinterArcSettings(raw.winterArcSettings),
     ...declined(raw.seasonsDeclined),
     theme: raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'system',
