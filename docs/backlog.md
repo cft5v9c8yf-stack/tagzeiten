@@ -2,6 +2,21 @@
 
 Vorhaben, die vorgemerkt, aber noch nicht begonnen sind.
 
+## Sonntag: Leseplan ruht, Evangelium und Epistel vorn
+
+**Stand 04.12.2026:** gebaut als 1.45.0 und auf `vorschau` gelegt, dann auf
+Wunsch von Andreas wieder herausgenommen, damit „Bücher und Feder“ auf die
+Vorschau kann. Der Code liegt vollständig im Commit `98d53cb` (auch auf dem
+Zweig `claude/gracious-ramanujan-0v99iw`). Zum Wiederaufnehmen den Commit auf
+den dann aktuellen Stand holen und die Version neu vergeben (1.45.0 ist
+verbraucht).
+
+**Was gebaut war:** Am Sonntag bekommt der Tag keinen Abschnitt des Leseplans;
+Evangelium und Epistel stehen unter „Heute“ oben, in der Stillen Zeit und unter
+„Bibel“. Der Plan läuft nach Fortschritt weiter (Regel 6). Logik in
+`src/domain/sundayReading.ts`, dazu `store.ts`, `exportMarkdown.ts`,
+`TodayPage.tsx`, `MorningReading.tsx`, `BiblePage.tsx`, `DesertReading.tsx`.
+
 ## „28 Tage für Ehemänner“ (Wegplan in der Wüstenwanderung)
 
 **Stand 18.11.2026:** gebaut und auf der Vorschau getestet (1.43.0 und 1.43.1,

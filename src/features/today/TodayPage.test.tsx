@@ -455,19 +455,6 @@ describe('Today', () => {
     expect(screen.queryByRole('button', { name: /, So 27\.9\.$/ })).toBeNull();
   });
 
-  it('lets the reading plan rest on a Sunday and puts Gospel and Epistle in front', async () => {
-    await renderToday('2026-09-27', undefined, new Date(2026, 8, 27, 7, 0));
-    const reading = document.querySelector('.sunday-lections')!;
-    expect(reading.textContent).toContain('Evangelium');
-    expect(reading.textContent).toContain('Epistel');
-    expect(screen.getByText(/Am Sonntag ruht der Leseplan/)).toBeTruthy();
-    expect(screen.getByText('Evangelium und Epistel')).toBeTruthy();
-    expect(screen.queryByText('Heute lesen')).toBeNull();
-    // In front: before the prayer times.
-    const tiles = document.querySelector('.tiles')!;
-    expect(reading.compareDocumentPosition(tiles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
   it('without Sunday rest lists the habits on a Sunday as on any day', async () => {
     await renderToday('2026-09-20');
     expect(document.querySelector('.sunday-rest')).toBeNull();

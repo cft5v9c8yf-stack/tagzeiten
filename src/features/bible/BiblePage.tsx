@@ -12,7 +12,6 @@ import { readingTimer } from '../../ui/timerState';
 import { MethodHelpBody, ReadingRefs } from '../liturgy/MorningReading';
 import { RefLabel } from '../../ui/RefLabel';
 import { PlanInfo, PlanSettings } from '../settings/PlanSettings';
-import { planRestsOn } from '../../domain/sundayReading';
 
 const AHEAD = 5;
 
@@ -77,7 +76,7 @@ export function BiblePage() {
         id="bible.today"
         title={
           <>
-            {planRestsOn(date) ? 'Evangelium und Epistel' : isToday ? 'Heute lesen' : 'Lesung'}
+            {isToday ? 'Heute lesen' : 'Lesung'}
             {read && <span className="title-state"> · gelesen</span>}
           </>
         }

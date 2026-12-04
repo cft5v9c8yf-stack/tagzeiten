@@ -20,7 +20,6 @@ import { canWrite, habitsOf } from '../../domain/desert';
 import { weekdayOf } from '../../domain/dates';
 import { weekIntent } from '../../domain/well';
 import { SundayRest } from './SundayRest';
-import { planRestsOn } from '../../domain/sundayReading';
 import { todayOffer } from '../../domain/seasons';
 import { TodaySeason } from '../desert/SeasonInvite';
 import { Chevron } from '../../ui/Chevron';
@@ -38,17 +37,20 @@ function eveningStatus(day: Day, withCompline: boolean, name: string): string {
   return day.evening.vespersDone ? `${name} gebetet` : 'offen';
 }
 
-function ReadingPanel({ date, isToday = true }: { date: string; isToday?: boolean }) {
+function ReadingPanel({ date, isToday }: { date: string; isToday: boolean }) {
   const store = useStore();
   useStoreVersion();
   const { reading } = store.readingFor(date);
-  // Sunday: the plan rests, Gospel and Epistle stand in front.
-  const sunday = planRestsOn(date);
+
+  // Also on a new day while the app stayed open.
+  useEffect(() => {
+    if (isToday) store.ensureTodayReading();
+  }, [store, isToday, date]);
 
   return (
     <Section id="today.reading" title={
       <>
-        {sunday ? 'Evangelium und Epistel' : isToday ? 'Heute lesen' : 'Lesung'}
+        {isToday ? 'Heute lesen' : 'Lesung'}
         {reading.done && <span className="title-state"> · gelesen</span>}
       </>
     }>
@@ -148,20 +150,12 @@ export function TodayPage() {
   const resting = profile.sundayRest && !hallMode && weekdayOf(date) === 0;
   // A Wüstenzeit in Advent: on today's page, until the brother decides.
   const season = isToday && !resting ? todayOffer(profile, today) : undefined;
-  const sunday = planRestsOn(date);
-  const store = useStore();
-  // Today's reading, also on a new day while the app stayed open; on Sunday Gospel and Epistle.
-  useEffect(() => {
-    if (isToday) store.ensureTodayReading();
-  }, [store, isToday, date]);
 
   return (
     <>
       <h2 className="visually-hidden">{isToday ? 'Heute' : 'Tag'}</h2>
       <DayHeader date={date} />
       {resting && <SundayRest date={date} to={sundayTo} page={(p) => withDate(p, date, isToday)} />}
-      {/* Sunday: Gospel and Epistle at the top (with the Sunday rest they stand in it). */}
-      {sunday && !resting && <ReadingPanel date={date} />}
       <DayArc schedule={s} day={day} isToday={isToday} />
       <div className="tiles">
         <Link to={withDate('/andacht/morgen', date, isToday)} className={`tile${day.morning.done ? ' is-done' : ''}`}>
@@ -202,7 +196,7 @@ export function TodayPage() {
       )}
       {season && <TodaySeason offer={season} />}
 
-      {!sunday && <ReadingPanel date={date} isToday={isToday} />}
+      <ReadingPanel date={date} isToday={isToday} />
       <ThreeThings day={day} date={date} />
       {hallRun && isInRun(hallRun, date) && habitsOf(hallRun, profile).some(canWrite) && <DayThanks day={day} />}
 

@@ -21,7 +21,6 @@ import { isEmptyMeeting, type Well } from './well';
 import { answeredNewestFirst, ROLE_LABEL, type AnsweredPrayer } from './house';
 import { inkToSvg } from './ink';
 import { getPlan, portionLabel } from './readingPlan';
-import { isSundayReading, sundayLections } from './sundayReading';
 import { CARRY_LABEL, MARK_LABEL, MARK_SYMBOL, THREE_LABEL } from './review';
 
 export const MORNING_FIELD_LABEL: Record<MorningTextField, string> = {
@@ -67,8 +66,6 @@ const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' / ').trim();
 
 export function readingLabel(day: Day): string {
   if (!day.reading) return '';
-  if (isSundayReading(day.date, day.reading))
-    return sundayLections(day.date).map((l) => `${l.track} ${l.reference}`).join(' · ');
   const plan = getPlan(day.reading.planId);
   return plan.tracks
     .map((t) => {

@@ -13,15 +13,6 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
-    version: '1.45.0',
-    date: '2026-11-29',
-    title: 'Am Sonntag Evangelium und Epistel',
-    changes: [
-      { area: 'Wort', text: 'Am Sonntag ruht der Leseplan. An seiner Stelle stehen das Evangelium und die Epistel des Sonntags, unter „Heute“ ganz oben, in der Stillen Zeit und unter „Bibel“. Abgehakt wird wie sonst mit „Gelesen“ oder „Bibel lesen“. Am Montag geht es beim nächsten Abschnitt des Plans weiter; es fehlt nichts und es bleibt nichts liegen.' },
-      { area: 'Wort', text: 'War für heute schon ein Abschnitt des Plans zugeteilt und noch nicht gelesen, tritt er hinter Evangelium und Epistel zurück und kommt am Montag dran.' },
-    ],
-  },
-  {
     version: '1.44.6',
     date: '2026-11-22',
     title: 'Vergrößern auch im Tagebuch und am Abend',

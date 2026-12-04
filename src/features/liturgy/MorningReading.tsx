@@ -20,8 +20,6 @@ import { Segmented } from '../../ui/Choice';
 import { DayField } from '../../ui/DayField';
 import { Rubric } from '../../ui/PrayerText';
 import { RefLabel } from '../../ui/RefLabel';
-import { BibleRef } from '../../ui/BibleRef';
-import { isSundayReading, sundayLections } from '../../domain/sundayReading';
 import type { PartContext } from './OrderPart';
 
 /** Today's portions with links. Shared with the Today page. */
@@ -30,26 +28,6 @@ export function ReadingRefs({ date, large = true }: { date: DateKey; large?: boo
   useStoreVersion();
   const { reading } = store.readingFor(date);
   const plan = getPlan(reading.planId);
-  // Sunday: the plan rests, Gospel and Epistle are read.
-  if (isSundayReading(date, reading)) {
-    return (
-      <>
-        <div className={`reading-refs sunday-lections${large ? ' large' : ''}`}>
-          {sundayLections(date).map((l) => (
-            <div key={l.track} className="ref">
-              <span className="track">{l.track}</span>
-              <span className="ref-text">
-                <BibleRef reference={l.reference} />
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="small muted sunday-plan-rests">
-          Am Sonntag ruht der Leseplan. Am Montag geht es beim nächsten Abschnitt weiter.
-        </p>
-      </>
-    );
-  }
   return (
     <div className={`reading-refs${large ? ' large' : ''}`}>
       {plan.tracks.map((t) => {

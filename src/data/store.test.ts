@@ -107,37 +107,6 @@ describe('Store', () => {
     await store.flush();
   });
 
-  it('lets the plan rest on Sunday: Gospel and Epistle are read, Monday goes on with the next portion', async () => {
-    const sunday = new Date(2026, 8, 27, 7, 0);
-    const { db, store } = freshStore(sunday);
-    await store.load();
-    store.ensureTodayReading();
-    expect(store.getDay('2026-09-27').reading).toEqual({ planId: 'atnt-1-1', portions: {}, done: false });
-    store.setReadingDone('2026-09-27', true);
-    expect(store.getDay('2026-09-27').reading!.done).toBe(true);
-    expect(store.getProfile().plan.positions).toEqual({ at: 0, nt: 0 });
-    store.setPlanPositions({ at: 3 }); // the Sunday keeps Gospel and Epistle
-    expect(store.getDay('2026-09-27').reading!.portions).toEqual({});
-    await store.flush();
-    const monday = new Store({ db, debounceMs: 5, now: () => new Date(2026, 8, 28, 5, 0) });
-    await monday.load();
-    monday.ensureTodayReading();
-    expect(monday.getDay('2026-09-28').reading!.portions).toEqual({ at: 3, nt: 0 });
-    await monday.flush();
-  });
-
-  it('gives an unread portion of a Sunday way to Gospel and Epistle, and keeps one already read', async () => {
-    const { store } = freshStore(new Date(2026, 8, 27, 7, 0));
-    await store.load();
-    store.updateDay('2026-09-27', (d) => ({ ...d, reading: { planId: 'atnt-1-1', portions: { at: 0, nt: 0 }, done: false } }));
-    store.ensureTodayReading();
-    expect(store.getDay('2026-09-27').reading!.portions).toEqual({});
-    store.updateDay('2026-09-20', (d) => ({ ...d, reading: { planId: 'atnt-1-1', portions: { at: 0, nt: 0 }, done: true } }));
-    expect(store.readingFor('2026-09-20').reading.portions).toEqual({ at: 0, nt: 0 });
-    expect(store.readingFor('2026-09-13')).toEqual({ reading: { planId: 'atnt-1-1', portions: {}, done: false }, assigned: false });
-    await store.flush();
-  });
-
   it('lets an unread reading of today follow the plan when "2, 1, 1, 1 im Wechsel" becomes one chapter a day', async () => {
     const { db, store } = freshStore();
     await store.load();
