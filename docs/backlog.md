@@ -2,6 +2,24 @@
 
 Vorhaben, die vorgemerkt, aber noch nicht begonnen sind.
 
+## Bücher und die Feder
+
+**Stand 04.12.2026:** 1.46.0 liegt auf `vorschau` (Commit `e7377ae`), wartet auf
+den Test durch Andreas. Entwurf und Begründung (keine eigene Notiz-App, sondern
+in Henoch): Homepage-Repository, `entwurf/ANALYSE.md` und
+`entwurf/henoch-buecher.html`.
+
+**Gebaut:** Wort → Bibel · Lehre · Bücher. Oben „Gedanken“ (mit der Feder ohne
+Buch festgehalten), dann „Ich lese gerade“, „Neues Buch“ (Titel, Autor),
+„Gelesen“. Je Buch die Gedanken, neuester oben, mit Zitat, Seite, Bibelstelle
+(frei getippt, Regel 13). Die Feder steht im Kopf jeder Seite neben der Suche.
+Keine Zahlen. Daten in eigenen Tabellen `books` und `thoughts` (Datenbank v4),
+in Sicherung, Markdown-Export und Suche. Code in `src/domain/books.ts` und
+`src/features/books/`.
+
+**Offen:** Sollen die Gedanken des Tages in „Dank und Rückschau“ erscheinen?
+Die Vesper bleibt unverändert (Wunsch von Andreas).
+
 ## Sonntag: Leseplan ruht, Evangelium und Epistel vorn
 
 **Stand 04.12.2026:** gebaut als 1.45.0 und auf `vorschau` gelegt, dann auf
