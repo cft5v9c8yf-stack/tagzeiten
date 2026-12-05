@@ -31,7 +31,6 @@ import {
 import type { DesertHabit } from '../content/desert';
 import { isDoneOn, newHabitId, toggleHabit as toggleHabitOfDay } from '../domain/habits';
 import { isEmptyEntry, MAX_PINNED, newEntry, nextMeeting, normalizeArena } from '../domain/arena';
-import { booksToMarkdown, isEmptyThought, newId, normalizeBooks, normalizeThoughts, type Book, type BookStatus, type Thought } from '../domain/books';
 import { isEmptyMeeting, newMeeting, type WellMeeting } from '../domain/well';
 import { emptyDay, type ArenaEntry, type Day, type Habit, type Profile } from '../domain/model';
 import {
@@ -106,24 +105,16 @@ const waRowKey = (kind: WaKind, r: WaRow): string => {
 };
 const waKindOf = (key: string): WaKind | undefined => WA_KINDS.find((k) => key.startsWith(WA_PREFIX[k]));
 
-/** Books and thoughts are stored row by row as well, each in a table of its own. */
-type LibKind = 'books' | 'thoughts';
-const LIB_KINDS: readonly LibKind[] = ['books', 'thoughts'];
-const LIB_PREFIX: Record<LibKind, string> = { books: 'book:', thoughts: 'thought:' };
-const libKindOf = (key: string): LibKind | undefined => LIB_KINDS.find((k) => key.startsWith(LIB_PREFIX[k]));
-
 /** What the write queue stores: a day, the profile (without the Arena and the Winter Arc), an entry or row of those, or null for a deleted one. */
-type Doc = Day | ProfileDoc | ArenaEntry | WaRow | Book | Thought | null;
-type ProfileDoc = Omit<Profile, 'arena' | 'winterArc' | 'books' | 'thoughts'>;
+type Doc = Day | ProfileDoc | ArenaEntry | WaRow | null;
+type ProfileDoc = Omit<Profile, 'arena' | 'winterArc'>;
 
-const withoutArena = ({ arena: _, winterArc: __, books: ___, thoughts: ____, ...rest }: Profile): ProfileDoc => rest;
-/** The parts of the profile stored in tables of their own. */
-const ROWS = new Set<keyof Profile>(['arena', 'winterArc', 'books', 'thoughts']);
+const withoutArena = ({ arena: _, winterArc: __, ...rest }: Profile): ProfileDoc => rest;
 
 /** Whether anything besides the Arena, the Winter Arc (and the time stamp) changed. */
 const profileChanged = (a: Profile, b: Profile) =>
   (Object.keys(b) as (keyof Profile)[]).some(
-    (k) => !ROWS.has(k) && k !== 'updatedAt' && a[k] !== b[k],
+    (k) => k !== 'arena' && k !== 'winterArc' && k !== 'updatedAt' && a[k] !== b[k],
   ) || Object.keys(a).length !== Object.keys(b).length;
 
 export class Store {
@@ -172,10 +163,8 @@ export class Store {
     const stored = await this.db.profile.get(PROFILE_KEY);
     const arena = await this.db.arena.toArray();
     const winterArc = await this.loadWinterArc();
-    const books = await this.db.books.toArray();
-    const thoughts = await this.db.thoughts.toArray();
     this.profile = stored
-      ? normalizeProfile({ ...(stored as Omit<StoredProfile, 'arena'>), arena, winterArc, books, thoughts }, today)
+      ? normalizeProfile({ ...(stored as Omit<StoredProfile, 'arena'>), arena, winterArc }, today)
       : normalizeProfile({ ...defaultProfile(today), ...this.seed }, today);
     if (!stored) await this.persist('profile', withoutArena(this.profile));
     const rows = await this.db.days.toArray();
@@ -247,13 +236,7 @@ export class Store {
     for (const [key, value] of entries) {
       if (key === 'profile') {
         const p = normalizeProfile(
-          {
-            ...(value as Partial<Profile>),
-            arena: this.profile.arena,
-            winterArc: this.profile.winterArc,
-            books: this.profile.books,
-            thoughts: this.profile.thoughts,
-          },
+          { ...(value as Partial<Profile>), arena: this.profile.arena, winterArc: this.profile.winterArc },
           this.today(),
         );
         if (p.updatedAt > this.profile.updatedAt) {
@@ -264,8 +247,6 @@ export class Store {
         await this.recoverArenaEntry(key.slice(ARENA_PREFIX.length), value);
       } else if (waKindOf(key)) {
         await this.recoverWinterArcRow(key, value);
-      } else if (libKindOf(key)) {
-        await this.recoverLibraryRow(key, value);
       } else if (key.startsWith(DAY_PREFIX)) {
         const d = normalizeDay(value);
         if (d && d.updatedAt > (this.days.get(d.date)?.updatedAt ?? -1)) {
@@ -287,27 +268,6 @@ export class Store {
     const others = this.profile.arena.filter((e) => e.id !== id);
     this.profile = { ...this.profile, arena: normalizeArena(entry ? [entry, ...others] : others) };
     await this.persist(ARENA_PREFIX + id, entry ?? null);
-  }
-
-  /** A book or thought from the journal: newer than the stored one, or deleted since. */
-  private async recoverLibraryRow(key: string, value: unknown): Promise<void> {
-    const kind = libKindOf(key)!;
-    const id = key.slice(LIB_PREFIX[kind].length);
-    const list: (Book | Thought)[] = this.profile[kind];
-    const current = list.find((r) => r.id === id);
-    const others = list.filter((r) => r.id !== id);
-    let row: Book | Thought | undefined;
-    if (value === null) {
-      if (!current) return;
-    } else {
-      row = (kind === 'books' ? normalizeBooks([value]) : normalizeThoughts([value], this.profile.books))[0];
-      if (!row || row.updatedAt <= (current?.updatedAt ?? -1)) return;
-    }
-    const next = row ? [row, ...others] : others;
-    const books = kind === 'books' ? normalizeBooks(next) : this.profile.books;
-    const thoughts = normalizeThoughts(kind === 'thoughts' ? next : this.profile.thoughts, books);
-    this.profile = { ...this.profile, books, thoughts };
-    await this.persist(key, row ?? null);
   }
 
   /** A Winter Arc row from the journal, if newer than the stored one. */
@@ -433,82 +393,9 @@ export class Store {
         for (const k of before.keys()) this.schedule(WA_PREFIX[kind] + k, null, opts.immediate);
       }
     }
-    for (const kind of LIB_KINDS) {
-      if (next[kind] === prev[kind]) continue;
-      const before = new Map<string, Book | Thought>(prev[kind].map((r) => [r.id, r]));
-      for (const r of next[kind]) {
-        if (before.get(r.id) !== r) this.schedule(LIB_PREFIX[kind] + r.id, r, opts.immediate);
-        before.delete(r.id);
-      }
-      for (const id of before.keys()) this.schedule(LIB_PREFIX[kind] + id, null, opts.immediate);
-    }
     if (profileChanged(prev, next)) this.schedule('profile', withoutArena(next), opts.immediate);
     this.emit();
     return next;
-  }
-
-  /* ------------------------------------------------------------ books */
-
-  /** Puts a new book under "Ich lese gerade" and returns its id. */
-  addBook(title: string, author = ''): string {
-    const t = this.now().getTime();
-    const book: Book = { id: newId(t), createdAt: t, updatedAt: t, title: title.trim(), status: 'reading' };
-    if (author.trim()) book.author = author.trim();
-    this.updateProfile((p) => ({ ...p, books: [book, ...p.books] }), { immediate: true });
-    return book.id;
-  }
-
-  updateBook(id: string, fn: (b: Book) => Book, opts: UpdateOptions = {}): void {
-    const t = this.now().getTime();
-    this.updateProfile((p) => ({ ...p, books: p.books.map((b) => (b.id === id ? { ...fn(b), id, updatedAt: t } : b)) }), opts);
-  }
-
-  /** "Ich lese gerade" or "Gelesen"; the day of reading it through is kept for the order. */
-  setBookStatus(id: string, status: BookStatus): void {
-    const t = this.now().getTime();
-    this.updateBook(
-      id,
-      (b) => {
-        const { readAt: _, ...rest } = b;
-        return status === 'read' ? { ...rest, status, readAt: b.readAt ?? t } : { ...rest, status };
-      },
-      { immediate: true },
-    );
-  }
-
-  /** Deletes a book and the thoughts written to it. */
-  deleteBook(id: string): void {
-    this.updateProfile(
-      (p) => ({ ...p, books: p.books.filter((b) => b.id !== id), thoughts: p.thoughts.filter((x) => x.bookId !== id) }),
-      { immediate: true },
-    );
-  }
-
-  /** Keeps a thought, to a book or under "Gedanken"; returns its id, or null when nothing was written. */
-  addThought(fields: Partial<Pick<Thought, 'text' | 'bookId' | 'quote' | 'page' | 'verse'>>): string | null {
-    const t = this.now().getTime();
-    const [thought] = normalizeThoughts([{ text: '', ...fields, id: newId(t), createdAt: t, updatedAt: t }], this.profile.books);
-    if (!thought) return null;
-    this.updateProfile((p) => ({ ...p, thoughts: [thought, ...p.thoughts] }), { immediate: true });
-    return thought.id;
-  }
-
-  /** Changes a thought; one left without words is not kept. */
-  updateThought(id: string, fn: (x: Thought) => Thought, opts: UpdateOptions = {}): void {
-    const t = this.now().getTime();
-    this.updateProfile(
-      (p) => ({
-        ...p,
-        thoughts: p.thoughts
-          .map((x) => (x.id === id ? { ...fn(x), id, createdAt: x.createdAt, updatedAt: t } : x))
-          .filter((x) => x.id !== id || !isEmptyThought(x)),
-      }),
-      opts,
-    );
-  }
-
-  deleteThought(id: string): void {
-    this.updateProfile((p) => ({ ...p, thoughts: p.thoughts.filter((x) => x.id !== id) }), { immediate: true });
   }
 
   /* ------------------------------------------------------------ arena */
@@ -885,7 +772,6 @@ export class Store {
       this.profile.arena,
       this.profile.answered,
       [
-        ...booksToMarkdown(this.profile.books, this.profile.thoughts),
         ...winterArcToMarkdown(this.profile.winterArc, this.profile.winterArcSettings),
         ...(__DOGMATIK__ ? dogmatikToMarkdown(this.profile.dogmatik, await loadDogmatik()) : []),
       ],
@@ -911,8 +797,6 @@ export class Store {
       await this.db.winterArcDays.bulkPut(profile.winterArc.days);
       await this.db.winterArcWeeks.bulkPut(profile.winterArc.weeks);
       await this.db.winterArcMonths.bulkPut(profile.winterArc.months);
-      await this.db.books.bulkPut(profile.books);
-      await this.db.thoughts.bulkPut(profile.thoughts);
     });
     this.profile = profile;
     this.days = new Map(days.map((d) => [d.date, d]));
@@ -940,9 +824,8 @@ export class Store {
 
   /* ------------------------------------------------------------ persistence */
 
-  /** The tables cleared on import and delete besides profile, days and Arena: Winter Arc, books, thoughts. */
   private waTables() {
-    return [this.db.winterArcRuns, this.db.winterArcDays, this.db.winterArcWeeks, this.db.winterArcMonths, this.db.books, this.db.thoughts];
+    return [this.db.winterArcRuns, this.db.winterArcDays, this.db.winterArcWeeks, this.db.winterArcMonths];
   }
 
   private async persistWinterArc(kind: WaKind, rowKey: string, row: WaRow | null): Promise<void> {
@@ -964,16 +847,8 @@ export class Store {
 
   private async persist(key: string, value: Doc): Promise<void> {
     const kind = waKindOf(key);
-    const lib = libKindOf(key);
     if (kind) {
       await this.persistWinterArc(kind, key.slice(WA_PREFIX[kind].length), value as WaRow | null);
-    } else if (lib) {
-      const id = key.slice(LIB_PREFIX[lib].length);
-      if (lib === 'books') {
-        if (value) await this.db.books.put(value as Book);
-        else await this.db.books.delete(id);
-      } else if (!value || isEmptyThought(value as Thought)) await this.db.thoughts.delete(id);
-      else await this.db.thoughts.put(value as Thought);
     } else if (key === 'profile') {
       await this.db.profile.put({ ...(value as ProfileDoc), id: PROFILE_KEY });
     } else if (key.startsWith(ARENA_PREFIX)) {

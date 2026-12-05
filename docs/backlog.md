@@ -4,12 +4,16 @@ Vorhaben, die vorgemerkt, aber noch nicht begonnen sind.
 
 ## Bücher und die Feder
 
-**Stand 04.12.2026:** 1.46.0 liegt auf `vorschau` (Commit `e7377ae`), wartet auf
-den Test durch Andreas. Entwurf und Begründung (keine eigene Notiz-App, sondern
-in Henoch): Homepage-Repository, `entwurf/ANALYSE.md` und
-`entwurf/henoch-buecher.html`.
+**Stand 05.12.2026:** gebaut als 1.46.0 und 1.46.1 und auf `vorschau` gelegt,
+dann auf Wunsch von Andreas ganz herausgenommen: Es fehlte zu vieles, und der
+Ort unter „Wort“ war falsch. Der Code liegt in den Commits `e7377ae` und
+`b8baf91` (Zweig `claude/festive-brahmagupta-udhrxa`). Beim Wiederaufnehmen
+zuerst mit Andreas klären, wo der Bereich in Henoch stehen soll und was er
+alles braucht; die Versionen 1.46.0 und 1.46.1 sind verbraucht. Entwurf und
+Begründung (keine eigene Notiz-App, sondern in Henoch): Homepage-Repository,
+`entwurf/ANALYSE.md`, `entwurf/KONZEPT.md` und `entwurf/henoch-buecher.html`.
 
-**Gebaut:** Wort → Bibel · Lehre · Bücher. Oben „Gedanken“ (mit der Feder ohne
+**Was gebaut war:** Wort → Bibel · Lehre · Bücher. Oben „Gedanken“ (mit der Feder ohne
 Buch festgehalten), dann „Ich lese gerade“, „Neues Buch“ (Titel, Autor),
 „Gelesen“. Je Buch die Gedanken, neuester oben, mit Zitat, Seite, Bibelstelle
 (frei getippt, Regel 13). Die Feder steht im Kopf jeder Seite neben der Suche.

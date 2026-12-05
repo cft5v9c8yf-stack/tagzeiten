@@ -6,7 +6,6 @@ import { FlowIcon } from '../ui/FlowIcon';
 import { ICON_SIZE } from '../ui/iconBase';
 import { BackSlotContext, PageHeader } from '../ui/PageHeader';
 import { SectionIcon } from '../ui/SectionIcon';
-import { QuillButton, QuillProvider } from '../features/books/Quill';
 import { UpdateBanner } from './UpdateBanner';
 import { inSection, SECTIONS, SUNDAY_PATH } from './routes';
 import { useSelectedDate, withDate } from './useSelectedDate';
@@ -63,7 +62,6 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Zum Inhalt
       </a>
-      <QuillProvider>
       <BackSlotContext.Provider value={backSlot}>
       <div className="wrap">
         <PageHeader
@@ -71,14 +69,11 @@ export function Layout() {
           backRef={setBackSlot}
           line={line}
           action={
-            <>
-              <QuillButton />
-              {!pathname.startsWith('/suche') && (
-                <Link className="search-link" to="/suche" aria-label="Suchen">
-                  <FlowIcon name="search" size={ICON_SIZE.l} plain />
-                </Link>
-              )}
-            </>
+            !pathname.startsWith('/suche') && (
+              <Link className="search-link" to="/suche" aria-label="Suchen">
+                <FlowIcon name="search" size={ICON_SIZE.l} plain />
+              </Link>
+            )
           }
         />
         <main id="main" ref={mainRef} tabIndex={-1} style={{ outline: 'none' }}>
@@ -115,7 +110,6 @@ export function Layout() {
           ))}
         </ul>
       </nav>
-      </QuillProvider>
     </>
   );
 }

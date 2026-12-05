@@ -1,7 +1,6 @@
 import { createBrowserRouter, createHashRouter, Navigate } from 'react-router';
 import { ArenaPage } from '../features/arena/ArenaPage';
 import { BiblePage } from '../features/bible/BiblePage';
-import { BooksPage } from '../features/books/BooksPage';
 import { CatechismPage } from '../features/catechism/CatechismPage';
 import { DogmatikPage } from '../features/dogmatik/DogmatikPage';
 import { ChurchYearPage } from '../features/churchyear/ChurchYearPage';
@@ -36,8 +35,6 @@ export const router = (IS_DEMO ? createHashRouter : createBrowserRouter)([
     children: [
       { index: true, element: <TodayPage /> },
       { path: 'bibel', element: <BiblePage /> },
-      { path: 'buecher', element: <BooksPage /> },
-      { path: 'buecher/:buch', element: <BooksPage /> },
       {
         path: 'andacht',
         element: <DevotionPage />,
