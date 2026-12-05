@@ -85,6 +85,33 @@ const Grow = forwardRef<
 });
 
 /**
+ * Keeps the sheet in the part of the screen that is seen. On the iPhone the
+ * keyboard lies over the page without making it shorter; a sheet at the
+ * bottom edge would vanish behind it. So the backdrop follows the visible
+ * viewport, and the sheet stands right above the keyboard.
+ */
+function useVisibleViewport(ref: React.RefObject<HTMLElement>) {
+  useLayoutEffect(() => {
+    const vv = window.visualViewport;
+    const el = ref.current;
+    if (!vv || !el) return;
+    const fit = () => {
+      el.style.top = `${vv.offsetTop}px`;
+      el.style.height = `${vv.height}px`;
+      el.style.bottom = 'auto';
+      el.classList.toggle('is-short', vv.height < window.innerHeight - 80);
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+    };
+  }, [ref]);
+}
+
+/**
  * "Festhalten": one field for the thought, and, only if wanted, the book it
  * belongs to, a sentence from it with the page, and a Bible reference. Kept
  * with the gold check; nothing is kept while the field is empty.
@@ -104,6 +131,8 @@ function QuillSheet({ target, onClose }: { target: QuillTarget; onClose: () => v
   const [showVerse, setShowVerse] = useState(!!kept?.verse);
   const [asking, setAsking] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  useVisibleViewport(backdrop);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -156,7 +185,7 @@ function QuillSheet({ target, onClose }: { target: QuillTarget; onClose: () => v
   };
 
   return (
-    <div className="chooser-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={backdrop} className="chooser-backdrop quill-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="chooser quill" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`}>
         <div className="chooser-head">
           <button type="button" className="chooser-year quill-close" aria-label="Schließen, ohne festzuhalten" onClick={onClose}>

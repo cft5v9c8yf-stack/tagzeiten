@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '1.46.1',
+    date: '2026-12-05',
+    title: 'Die Feder über der Tastatur',
+    changes: [
+      { area: 'Alle Seiten', text: 'Das Blatt „Festhalten“ steht auf dem iPhone jetzt über der Tastatur, nicht mehr dahinter. Du siehst, was du schreibst, und den Haken zum Festhalten.' },
+    ],
+  },
+  {
     version: '1.46.0',
     date: '2026-12-04',
     title: 'Bücher und die Feder',

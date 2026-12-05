@@ -5062,6 +5062,17 @@ header.top .quill-link {
   padding-top: 14px;
   padding-bottom: 16px;
 }
+/* With the keyboard open the sheet stands right above it: no room under it, a shorter field. */
+.quill-backdrop.is-short .chooser {
+  padding-bottom: 0;
+  border-radius: 22px 22px 0 0;
+}
+.quill-backdrop.is-short .chooser.quill {
+  max-height: calc(100% - 8px);
+}
+.quill-backdrop.is-short .quill-text {
+  min-height: 4.5em;
+}
 .quill-text {
   min-height: 7.5em;
   border-color: var(--rule);
