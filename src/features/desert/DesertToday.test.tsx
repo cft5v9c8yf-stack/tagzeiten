@@ -12,6 +12,7 @@ import { StoreProvider } from '../../data/StoreContext';
 import { resetOpenState } from '../../ui/collapseState';
 import { ArenaPage } from '../arena/ArenaPage';
 import { TodayPage } from '../today/TodayPage';
+import { typeRich } from '../../test/typeRich';
 
 beforeEach(() => {
   localStorage.clear();
@@ -159,7 +160,7 @@ describe('the habits of the Wüstenzeit under "Heute"', () => {
     const store = await renderToday((s) => withDesert(s));
     fireEvent.click(screen.getByRole('button', { name: 'Aufschreiben' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Lieber frei in der Gebetskammer schreiben' }));
-    fireEvent.change(await screen.findByLabelText('Was dich bewegt'), { target: { value: 'Für das Gespräch mit Anna' } });
+    typeRich(await screen.findByLabelText('Was dich bewegt'), 'Für das Gespräch mit Anna');
     fireEvent.click(screen.getByRole('button', { name: 'Abhaken und zurück' }));
     await screen.findByText('Die drei Dinge');
     expect(store.getDay('2026-09-26').habits['wz-dankbarkeit']).toBe(true);

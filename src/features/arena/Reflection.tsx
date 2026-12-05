@@ -156,7 +156,7 @@ export function Reflection({ entry }: { entry: ArenaEntry }) {
     const text = composeReflection(a, t);
     const written = !!text || Object.values(i).some((x) => x.length > 0);
     store.updateArenaEntry(entryId, (e) => {
-      const { title: _, inks: __, ...rest } = e;
+      const { title: _, inks: __, html: ___, ...rest } = e;
       const kept = Object.fromEntries(Object.entries(i).filter(([, x]) => x.length > 0));
       const withInks = Object.keys(kept).length ? { ...rest, inks: kept } : rest;
       return written ? { ...withInks, title: ENTRY_TITLE, text } : { ...withInks, text: '' };

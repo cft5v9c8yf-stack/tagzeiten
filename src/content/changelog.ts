@@ -13,6 +13,15 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '1.47.0',
+    date: '2026-12-05',
+    title: 'Schreiben mit Textstil in der Arena',
+    changes: [
+      { area: 'Arena', text: 'Beim Schreiben mit der Tastatur stehen über dem Feld jetzt die Werkzeuge aus Baruch: fett, kursiv, unterstrichen, Textmarker in Gold, Überschrift, Aufzählung, Nummern, Einrücken und Ausrücken, dazu die Bibelstelle. Sie gelten in der Gebetskammer und im Tagebuch der Wüstenzeit. Die Bibelstelle wird nur golden gesetzt, ohne Verknüpfung.' },
+      { area: 'Arena', text: 'Ältere Einträge öffnen sich wie bisher; der Text bleibt auch ohne Textstil erhalten. Suche, Liste, Export und Druck zeigen den Text ohne Formatierung.' },
+    ],
+  },
+  {
     version: '1.44.6',
     date: '2026-11-22',
     title: 'Vergrößern auch im Tagebuch und am Abend',

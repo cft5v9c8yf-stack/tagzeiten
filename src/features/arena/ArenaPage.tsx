@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BackLink } from '../../ui/BackLink';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useToast } from '../../app/Toast';
@@ -18,6 +18,8 @@ import { SectionVerse } from '../../ui/SectionVerse';
 import { activeRun } from '../../domain/winterArc';
 import { WINTER_ARC_COMFORT } from '../../content/winterArc';
 import { InkPad } from './InkPad';
+import { RichField } from './RichField';
+import { entryHtml } from '../../domain/richtext';
 import { EnlargeButton, EnlargedNote, useEnlarged } from './writeFocus';
 import { useWide } from '../../app/useMedia';
 import { useDeskHeight } from './desk';
@@ -111,26 +113,14 @@ const lastView = (): JournalView => {
 /** Typed text or handwriting: an entry may hold both; one is shown at a time. */
 function JournalText({ entry, update }: { entry: ArenaEntry; update: (fn: (e: ArenaEntry) => ArenaEntry) => void }) {
   const place = PLACES[kindOf(entry) === 'desert' ? 'desert' : 'journal'];
-  const textId = useId();
   const hasText = !!entry.text.trim();
   const hasInk = !!entry.ink?.length;
   const [writing, setWriting] = useState<Writing>(() =>
     hasInk && !hasText ? 'ink' : hasText && !hasInk ? 'text' : lastWriting(),
   );
-  // The field grows with the text, so the page scrolls and not a small window inside it.
-  const area = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const fit = () => {
-      const el = area.current;
-      if (!el) return;
-      el.style.height = 'auto';
-      el.style.height = `${el.scrollHeight + 2}px`;
-    };
-    fit();
-    // Turned, the iPad is wider or narrower, and the text needs another height.
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, [entry.text, writing]);
+  // The field opens with the text as it stands when typing is chosen; what is written there is not fed back into it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const startHtml = useMemo(() => entryHtml(entry), [writing]);
   const choose = (w: Writing) => {
     setWriting(w);
     rememberWriting(w);
@@ -152,16 +142,16 @@ function JournalText({ entry, update }: { entry: ArenaEntry; update: (fn: (e: Ar
       />
       {writing === 'text' ? (
         <div className="field">
-          <label htmlFor={textId} className="visually-hidden">
-            {place.textLabel}
-          </label>
-          <textarea
-            id={textId}
-            ref={area}
-            rows={14}
-            value={entry.text}
+          <RichField
+            html={startHtml}
+            label={place.textLabel}
             placeholder={place.textHint}
-            onChange={(e) => update((x) => ({ ...x, text: e.target.value }))}
+            onChange={({ html, text }) =>
+              update((x) => {
+                const { html: _, ...rest } = x;
+                return html.trim() && text.trim() ? { ...rest, html, text } : { ...rest, text };
+              })
+            }
           />
           {hasInk && <p className="small muted">Dazu gibt es auch Handgeschriebenes.</p>}
         </div>

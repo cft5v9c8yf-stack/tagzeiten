@@ -14,6 +14,7 @@ import { StoreProvider } from '../../data/StoreContext';
 import { resetOpenState } from '../../ui/collapseState';
 import { activeRun } from '../../domain/winterArc';
 import { ArenaPage } from '../arena/ArenaPage';
+import { typeRich } from '../../test/typeRich';
 
 beforeEach(() => {
   localStorage.clear();
@@ -134,7 +135,7 @@ describe('the Wüstenwanderung in the Arena', () => {
     const article = (await screen.findByRole('article')) as HTMLElement;
     fireEvent.change(within(article).getByLabelText('Titel'), { target: { value: 'Stille am Morgen' } });
     fireEvent.change(within(article).getByLabelText('Bibelstelle 1'), { target: { value: 'Psalm 62,2' } });
-    fireEvent.change(within(article).getByLabelText('Was dich in dieser Zeit bewegt'), { target: { value: 'Heute war es still.' } });
+    typeRich(within(article).getByLabelText('Was dich in dieser Zeit bewegt'), 'Heute war es still.');
     // Its own kind: not in the Gebetskammer; the word of comfort of the Wüstenzeit stands under it.
     expect(store.getProfile().arena).toHaveLength(1);
     expect(store.getProfile().arena[0]).toMatchObject({ kind: 'desert', title: 'Stille am Morgen', text: 'Heute war es still.' });

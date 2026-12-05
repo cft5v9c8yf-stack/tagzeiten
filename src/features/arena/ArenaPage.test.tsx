@@ -12,6 +12,7 @@ import { normalizeArena } from '../../domain/arena';
 import { resetOpenState } from '../../ui/collapseState';
 import { SettingsPage } from '../settings/SettingsPage';
 import { ArenaPage } from './ArenaPage';
+import { typeRich } from '../../test/typeRich';
 
 beforeEach(() => {
   localStorage.clear();
@@ -101,7 +102,7 @@ describe('Arena', () => {
     fireEvent.change(screen.getByLabelText('Gebetsanliegen 1'), { target: { value: 'Geduld mit den Kindern' } });
     fireEvent.click(screen.getByRole('button', { name: 'Weiteres Gebetsanliegen hinzufügen' }));
     fireEvent.change(await screen.findByLabelText('Gebetsanliegen 2'), { target: { value: 'Arbeit' } });
-    fireEvent.change(screen.getByLabelText('Was dich bewegt'), { target: { value: 'Müde und gereizt.\nZweite Zeile.' } });
+    typeRich(screen.getByLabelText('Was dich bewegt'), 'Müde und gereizt.\nZweite Zeile.');
     await waitFor(() => expect(store.getProfile().arena[0]!.text).toBe('Müde und gereizt.\nZweite Zeile.'));
     const entry = store.getProfile().arena[0]!;
     expect(entry.verses).toEqual(['Römer 8,37', '1. Korinther 10,13']);
@@ -122,7 +123,7 @@ describe('Arena', () => {
   it('deletes an entry after asking, and clears away entries left empty', async () => {
     const store = await renderArena();
     fireEvent.click(screen.getByRole('button', { name: 'Neuen Eintrag schreiben' }));
-    fireEvent.change(await screen.findByLabelText('Was dich bewegt'), { target: { value: 'Etwas' } });
+    typeRich(await screen.findByLabelText('Was dich bewegt'), 'Etwas');
     fireEvent.click(screen.getByRole('button', { name: 'Löschen' }));
     fireEvent.click(screen.getByRole('button', { name: 'Ja, Eintrag löschen' }));
     await screen.findByRole('heading', { level: 2, name: 'Gebetskammer' });
@@ -137,7 +138,7 @@ describe('Arena', () => {
   it('archives an entry into the Rückblick and brings it back', async () => {
     const store = await renderArena();
     fireEvent.click(screen.getByRole('button', { name: 'Neuen Eintrag schreiben' }));
-    fireEvent.change(await screen.findByLabelText('Was dich bewegt'), { target: { value: 'Ein alter Kampf' } });
+    typeRich(await screen.findByLabelText('Was dich bewegt'), 'Ein alter Kampf');
     fireEvent.click(screen.getByRole('button', { name: 'Archivieren' }));
     await screen.findByRole('heading', { level: 2, name: 'Gebetskammer' });
     expect(store.getProfile().arena[0]!.archivedAt).toBeTypeOf('number');
@@ -245,7 +246,7 @@ describe('Titles and pinned entries', () => {
     const store = await renderArena();
     fireEvent.click(screen.getByRole('button', { name: 'Neuen Eintrag schreiben' }));
     fireEvent.change(await screen.findByLabelText('Titel'), { target: { value: 'Geduld' } });
-    fireEvent.change(screen.getByLabelText('Was dich bewegt'), { target: { value: 'Müde und gereizt.' } });
+    typeRich(screen.getByLabelText('Was dich bewegt'), 'Müde und gereizt.');
     await waitFor(() => expect(store.getProfile().arena[0]!.title).toBe('Geduld'));
     fireEvent.click(screen.getByRole('button', { name: 'Sichern und zurück' }));
     expect(await screen.findByRole('link', { name: /Geduld/ })).toBeTruthy();
@@ -357,7 +358,7 @@ describe('Titles and pinned entries', () => {
   it('has small icons at the top of an entry and no buttons with words below', async () => {
     const store = await renderArena();
     fireEvent.click(screen.getByRole('button', { name: 'Neuen Eintrag schreiben' }));
-    fireEvent.change(await screen.findByLabelText('Was dich bewegt'), { target: { value: 'Oben' } });
+    typeRich(await screen.findByLabelText('Was dich bewegt'), 'Oben');
     const bar = screen.getByRole('toolbar', { name: 'Eintrag' });
     expect(bar.querySelectorAll('svg')).toHaveLength(5);
     expect(document.querySelector('.arena-actions')).toBeNull();

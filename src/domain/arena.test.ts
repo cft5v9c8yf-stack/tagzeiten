@@ -60,3 +60,16 @@ describe('Reflexion handwriting', () => {
     expect(isEmptyEntry({ ...e!, inks: undefined })).toBe(true);
   });
 });
+
+describe('formatted text of an entry', () => {
+  const e = { id: 'a', createdAt: 1, updatedAt: 1, verses: [''], concerns: [''] };
+  it('keeps the formatting beside the plain text', () => {
+    const [kept] = normalizeArena([{ ...e, text: 'Dank', html: '<p><b>Dank</b></p>' }]);
+    expect(kept!.html).toBe('<p><b>Dank</b></p>');
+  });
+  it('drops formatting that has no text, belongs to a meeting list, or is not a string', () => {
+    expect(normalizeArena([{ ...e, text: 'x', html: 5 }])[0]!.html).toBeUndefined();
+    expect(normalizeArena([{ ...e, text: '', title: 'T', html: '<p><br></p>' }])[0]!.html).toBeUndefined();
+    expect(normalizeArena([{ ...e, kind: 'forge', text: 'Eins', html: '<p>Eins</p>' }])[0]!.html).toBeUndefined();
+  });
+});

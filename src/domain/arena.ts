@@ -5,6 +5,7 @@
  */
 import { formatLong, isDateKey, type DateKey } from './dates';
 import { normalizeInk, type InkStroke } from './ink';
+import { MAX_HTML } from './richtext';
 import type { ArenaEntry, ArenaPoint } from './model';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -61,6 +62,8 @@ export function normalizeArena(raw: unknown): ArenaEntry[] {
       text: str(x.text),
     };
     if (str(x.title).trim()) e.title = str(x.title);
+    // Formatted text: kept as sent (at most MAX_HTML); it is cleaned before it enters the field.
+    if (typeof x.html === 'string' && x.html.trim() && x.html.length <= MAX_HTML && e.text.trim() && x.kind !== 'forge') e.html = x.html;
     if (typeof x.archivedAt === 'number') e.archivedAt = x.archivedAt;
     else if (typeof x.pinnedAt === 'number') e.pinnedAt = x.pinnedAt;
     if (x.kind === 'forge' || x.kind === 'desert') e.kind = x.kind;

@@ -214,6 +214,11 @@ export interface ArenaEntry {
   /** Prayer concerns for this struggle. */
   concerns: string[];
   text: string;
+  /**
+   * The text as formatted in the field (bold, marker, lists, Bible references): sanitised HTML.
+   * `text` stays the plain text of it; absent for an entry written without formatting.
+   */
+  html?: string;
   /** Gebetskammer: handwriting, as drawn with the pencil. */
   ink?: InkStroke[];
   /** Gebetskammer, Reflexion: handwriting per question (the id of the question), as drawn with the pencil. */

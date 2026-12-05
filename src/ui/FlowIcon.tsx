@@ -51,9 +51,27 @@ export type FlowIconName =
   | 'habits'
   | 'phone'
   | 'airplane'
-  | 'info';
+  | 'info'
+  | 'marker'
+  | 'list'
+  | 'numbered'
+  | 'indent'
+  | 'outdent';
 
 export const FLOW_PATHS: Record<FlowIconName, JSX.Element> = {
+  // Writing field: the formatting tools (taken from Baruch's writing page)
+  marker: <path d="M14.5 4.5l5 5-8 8H6.5v-5zM4 20.5h9" />,
+  list: (
+    <>
+      <path d="M10 7h10M10 12h10M10 17h10" />
+      <circle cx="5" cy="7" r="1" />
+      <circle cx="5" cy="12" r="1" />
+      <circle cx="5" cy="17" r="1" />
+    </>
+  ),
+  numbered: <path d="M10 7h10M10 12h10M10 17h10M4 5.5l1.5-1V9M4 15h2.5L4 18h2.6" />,
+  indent: <path d="M10 6h10M10 12h10M10 18h10M4 9l3 3-3 3" />,
+  outdent: <path d="M10 6h10M10 12h10M10 18h10M7 9l-3 3 3 3" />,
   bed: <path d="M3 7v11M21 13v5M3 16h18M3 13h18M6.5 13a2 2 0 0 1 0-4h2.5a1.5 1.5 0 0 1 1.5 1.5V13" />,
   // Hands open to receive
   openHands: (
