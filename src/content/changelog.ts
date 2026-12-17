@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '1.44.7',
+    date: '2026-12-17',
+    title: 'Neues Symbol für den Home-Bildschirm',
+    changes: [
+      { area: 'Henoch', text: 'Das Symbol zeigt Sonne, Bögen und Weg jetzt hell auf schwarzem Grund, ohne die Linien darunter. So passt es zu „Dunkel“ und „Getönt“ auf dem iPhone, die Web-Apps nicht einfärben. Damit das neue Symbol erscheint, Henoch einmal vom Home-Bildschirm entfernen und neu hinzufügen; vorher eine Sicherung erstellen.' },
+    ],
+  },
+  {
     version: '1.44.6',
     date: '2026-11-22',
     title: 'Vergrößern auch im Tagebuch und am Abend',
