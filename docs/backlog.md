@@ -2,6 +2,64 @@
 
 Vorhaben, die vorgemerkt, aber noch nicht begonnen sind.
 
+## Jahresabschluss (eigene Seite in der Arena)
+
+**Gewünscht am 17.12.2026**, für Ehemann und Single. Nächste Neuerung, sobald
+„Arena: Schreiben mit Textstil aus Baruch“ (1.47.0) auf `vorschau` freigegeben
+oder verworfen ist; wenn möglich vor dem Altjahrsabend auf der Vorschau.
+Entwürfe als Bilder in der Sitzung gezeigt (Arena-Übersicht, Seite Ehemann,
+Seite Single, Schritte Stände, Prüfung, Planung).
+
+**Ort:** eigene Seite in der Arena, gebaut wie der Abendbrunnen (Titel,
+Schriftworte, Hinweis, Schritte als Zahlen). Kachel „Jahresabschluss“, Zeile
+„2026 abschließen, 2027 Gott befehlen“. Festgelegt (Andreas: „Wie du
+denkst“): Die Kachel steht das ganze Jahr in der Arena, ganz unten, damit
+Vorsätze und Leitwort nachzulesen sind; vom 26.12. bis 6.1. rückt sie nach
+oben. Das Jahr des Abschlusses ist das Jahr, das zu Ende geht (bis 6.1. noch
+das alte). Kein Rückstand, kein Hinweis auf einen nicht gemachten Abschluss.
+
+**Aufbau** (Regel 2 und 3), ganz (etwa 40 Min.) oder Kurzform (etwa 10 Min.,
+vollwertig, Regel 8); jeder Schritt sofort gesichert:
+
+*Teil I · Für dich allein*
+1. **Wort:** Psalm 65,12; 1. Samuel 7,12 (beide gegen Luther 1912 geprüft).
+2. **Gebet:** Paul Gerhardt, „Nun laßt uns gehn und treten“ (Strophen offen),
+   dazu `[TEXT VON ANDREAS: Gebet am Altjahrsabend]`.
+3. **Dank:** ohne Wertung, was die App aus dem Jahr weiß (gelesene Kapitel und
+   ganz gelesene Bücher, Stille Zeiten, Treffen am Abendbrunnen, Runden der
+   Wüstenzeit, gelernte Katechismusstücke, erhörte Gebete der Gebetskammer).
+   Ein Feld „Was davon will ich nicht vergessen?“ (Psalm 103,2).
+4. **Stände** (Regel 18): „Wofür danke ich? Was ist geschehen?“, ein Feld je
+   Stand. Ehemann: Frau (1. Petrus 3,7) und Kinder (Epheser 6,4) mit Namen aus
+   Mein Haus. Single: Eltern und Geschwister (2. Mose 20,12), Freunde und mein
+   Zuhause (Sprüche 27,17), dazu „Meine Zeit für den Herrn“ mit 1. Korinther
+   7,32. Für beide: Gemeinde (1. Thess 5,12–13), Arbeit (Epheser 6,5–8),
+   Nächste, Land. Ab dem zweiten Jahr über jedem Stand grau (nicht rot) der
+   Vorsatz des Vorjahres: „Was ist daraus geworden?“ Kein Versagen (Regel 3).
+5. **Prüfung:** Psalm 90,12, `[TEXT VON ANDREAS: Prüffragen zum Jahr]`, kein
+   Feld, „Wird gebetet, nicht notiert.“ (Regel 9).
+6. **Zuspruch und Planung:** Klagelieder 3,22–23 (Regel 1), Button „Das Jahr
+   Gott zurückgeben“. Dann Sprüche 16,9 und Jakobus 4,15, ein freiwilliges
+   Leitwort (Bibelstelle als Text, klein oben unter „Heute“), höchstens ein
+   Vorsatz je Stand, ohne Häkchen und Datum; Link zum Leseplan (läuft weiter,
+   Regel 6); Psalm 37,5, `[TEXT VON ANDREAS: Gebet zum neuen Jahr]`, Hebräer
+   13,8; Button „Jahresabschluss abschließen“.
+
+*Teil II · Zu zweit* (öffnet nach Teil I; welche Form, entscheidet „Ich bin
+verheiratet“):
+- Ehemann: **Jahrestreffen am Abendbrunnen**, die sechs Schritte mit Blick auf
+  das Jahr, Prediger 4,12; die Vorsätze für das Haus legen beide gemeinsam fest.
+- Single: **Jahresgespräch mit einem Bruder**, Sprüche 27,17: Wofür ich danke,
+  wo ich angefochten war, was ich mir vornehme; füreinander beten. Nur
+  notiert, was er selbst festhalten will.
+
+*Frühere Jahre:* abgeschlossene Jahre mit Vorsätzen und Leitwort, Export als
+PDF und Markdown (Regel 11). Übers Jahr stehen die Vorsätze eingeklappt im
+Wochenrückblick („Fürs Jahr vorgenommen“), ohne Erinnerung oder Zählung.
+
+**Offen bei Andreas:** die beiden Gebete, die Prüffragen, die Strophen von
+Gerhardt.
+
 ## „28 Tage für Ehemänner“ (Wegplan in der Wüstenwanderung)
 
 **Stand 18.11.2026:** gebaut und auf der Vorschau getestet (1.43.0 und 1.43.1,
