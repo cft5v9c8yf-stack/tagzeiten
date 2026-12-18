@@ -13,6 +13,14 @@ export interface Release {
 
 export const CHANGELOG: readonly Release[] = [
   {
+    version: '1.44.8',
+    date: '2026-12-18',
+    title: 'Das Symbol in Blau und Gold',
+    changes: [
+      { area: 'Henoch', text: 'Das Symbol zeigt Sonne, Bögen und Weg jetzt auf dunkelblauem Grund, die Sonne in Gold. Streiter, Schreiber und Haushalter haben dasselbe Bild mit ihrem eigenen Zeichen. Damit das neue Symbol erscheint, Henoch in Safari öffnen, „Jetzt aktualisieren“ tippen und neu zum Home-Bildschirm hinzufügen; vorher eine Sicherung erstellen.' },
+    ],
+  },
+  {
     version: '1.44.7',
     date: '2026-12-17',
     title: 'Neues Symbol für den Home-Bildschirm',
